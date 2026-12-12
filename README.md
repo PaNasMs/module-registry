@@ -7,17 +7,17 @@ Modules page and installs and updates modules from it. The core source is in the
 has installation and setup guides. This repository does not contain the core source or any
 private signing key.
 
-Catalog: https://panasms.github.io/module-registry/
-
 ## Available modules
 
-| Module | Version | What it does |
-| --- | --- | --- |
-| Files | 0.3.13 | File manager with a folder tree, removable devices, uploads, background copy and move, trash and thumbnails. It can also browse connected Google Drive and Dropbox accounts. |
-| Terminal | 0.2.11 | Browser terminal that runs as the signed-in Linux user. Available to administrators. |
-| Cloud Sync | 0.1.24 | Folder synchronization with several Google Drive and Dropbox accounts. |
-| Containers | 0.1.16 | Docker images, container lifecycle, shared networks, persistent folders and Docker storage settings. Available to administrators. |
-| File Drop | 0.1.6 | Receive Android Quick Share files with PIN confirmation for every transfer. |
+See the [signed catalog](https://panasms.github.io/module-registry/) for current versions and downloads.
+
+| Module | What it does |
+| --- | --- |
+| Files | File manager with a folder tree, removable devices, uploads, background copy and move, trash and thumbnails. It can also browse connected Google Drive and Dropbox accounts. |
+| Terminal | Browser terminal that runs as the signed-in Linux user. Available to administrators. |
+| Cloud Sync | Folder synchronization with several Google Drive and Dropbox accounts. |
+| Containers | Docker images, container lifecycle, shared networks, persistent folders and Docker storage settings. Available to administrators. |
+| File Drop | Receive Android Quick Share files with PIN confirmation for every transfer. |
 
 Each release declares its compatible core version and uses module API 1. File Drop
 requires core `>=0.2.22,<0.3.0`. Current releases have ARM64 and AMD64 packages.
