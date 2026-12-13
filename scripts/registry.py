@@ -169,11 +169,17 @@ def build_site(data):
         release = module['releases'][0]
         m = release['manifest']
         e = html.escape
-        cards.append(f'''<article><span class="tag">{e(m['architecture'])} · {e(release['channel'])}</span>
+        downloads = []
+        for item in module['releases']:
+            if item['manifest']['version'] != m['version']:
+                continue
+            arch = e(item['manifest']['architecture'])
+            downloads.append(f'''<a class="download" href="{e(item['url'])}" aria-label="Download {arch} · {e(m['title'])} · {e(item['channel'])}">Download {arch} · {e(item['channel'])} <span aria-hidden="true">↓</span></a>
+<details><summary>SHA256 · {arch}</summary><code>{e(item['sha256'])}</code></details>''')
+        cards.append(f'''<article>
 <h2>{e(m['title'])}</h2><p>{e(m.get('description', ''))}</p>
 <dl><dt>Version</dt><dd>{e(m['version'])}</dd><dt>Core</dt><dd>{e(m['core'])}</dd><dt>License</dt><dd>{e(m['license'])}</dd></dl>
-<a class="download" href="{e(release['url'])}">Download module <span>↓</span></a>
-<details><summary>SHA256</summary><code>{e(release['sha256'])}</code></details></article>''')
+{''.join(downloads)}</article>''')
     document = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PaNasMs · Modules</title><meta name="description" content="Official signed modules for your PaNasMs home server.">
 <style>body{margin:0;background:#10151d;color:#edf2fa;font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:64px 24px}.brand{font-weight:750;letter-spacing:-1px;font-size:24px;color:#a6d9c5}h1{font-size:clamp(38px,7vw,64px);letter-spacing:-2px;line-height:1.1;margin:32px 0 18px}.lead{color:#a9b4c4;max-width:640px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:40px 0}article{background:#19212d;border:1px solid #303d4d;border-radius:18px;padding:26px}.tag{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#a6d9c5}h2{font-size:26px;margin:12px 0}article p{color:#a9b4c4;min-height:76px}dl{display:grid;grid-template-columns:75px 1fr;gap:8px;font-size:14px}dt{color:#8f9eaf}dd{margin:0}a{color:#a6d9c5}.download{display:flex;justify-content:space-between;border:1px solid #617f76;border-radius:9px;padding:10px 14px;text-decoration:none;margin:24px 0 14px}.download:hover{background:#263a37}summary{cursor:pointer;color:#a9b4c4;font-size:13px}code{overflow-wrap:anywhere;font-size:12px}footer{border-top:1px solid #303d4d;padding-top:24px;font-size:14px;color:#a9b4c4}nav{display:flex;gap:22px;flex-wrap:wrap}</style>
