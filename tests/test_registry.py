@@ -16,6 +16,27 @@ class RegistryTests(unittest.TestCase):
         self.data = r.verify_catalog()
         self.entry = copy.deepcopy(self.data['modules'][0]['releases'][0])
 
+    def test_site_offers_each_current_architecture(self):
+        releases = []
+        for arch, version in [('arm64', '2.0.0'), ('amd64', '2.0.0'), ('amd64', '1.0.0')]:
+            entry = copy.deepcopy(self.entry)
+            entry['manifest'].update(architecture=arch, version=version)
+            entry.update(url=f'https://example.org/{arch}/{version}', sha256=f'hash-{arch}-{version}')
+            releases.append(entry)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('catalog.json', 'catalog.sig', 'LICENSE', 'NOTICE'):
+                (root / name).touch()
+            (root / 'keys').mkdir()
+            with patch.object(r, 'ROOT', root):
+                r.build_site({'modules': [{'releases': releases}]})
+            page = (root / 'site/index.html').read_text()
+        for arch in ('amd64', 'arm64'):
+            self.assertIn(f'href="https://example.org/{arch}/2.0.0"', page)
+            self.assertIn(f'Download {arch}', page)
+            self.assertIn(f'hash-{arch}-2.0.0', page)
+        self.assertNotIn('https://example.org/amd64/1.0.0', page)
+
     def test_optional_detailed_description(self):
         m=self.entry['manifest']
         m['longDescription']='Detailed text'
