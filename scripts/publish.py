@@ -179,7 +179,7 @@ def main():
             for page in releases:
                 for release in reversed(page):
                     changed = publish_build(release,mid,repo,key) or changed
-        if not changed:
+        if not changed and not r.renewal_due():
             print('No new builds');return
         subprocess.run(['python3',str(r.ROOT/'scripts/registry.py'),'sign','--key',str(key),'--signer',SIGNER],check=True)
     subprocess.run(['python3','-m','unittest','discover','-s','tests','-v'],cwd=r.ROOT,check=True)

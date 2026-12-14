@@ -58,8 +58,36 @@ trust.
 - Before installation a client must verify the catalog signature, compatibility, archive length
   and SHA-256, the manifest signature and every payload hash. Registry metadata alone must never
   authorize installation or execution. The PaNasMs client verifies signatures, offers only stable
-  releases and selects the variant for the NAS architecture. It does not yet enforce signed catalog expiry
-  or keep an anti-rollback watermark.
+  releases and selects the variant for the NAS architecture. The signed document keeps schema 1 and adds integer Unix seconds
+  in `issuedAt` and `expiresAt`. Existing clients ignore the new fields. They still check the same
+  signature but need a core upgrade to enforce freshness.
+
+## Catalog renewal and key rotation
+
+The importer signs a 30-day catalog and opens a renewal PR ten days before expiry even
+when no release changed. Review and merge it before the deadline. Check both timestamps,
+the signer and the diff against the previous signed catalog. A renewal alone changes only
+the two timestamps and signature. The last undated snapshot is pinned by digest for the
+publisher migration. Publish the dated snapshot before upgrading clients.
+
+Keep the NAS clock synchronized. New clients reject expired metadata, dates over five
+minutes ahead and a different snapshot at or below the last accepted timestamp. A failed
+refresh leaves installed modules running. Restore service by publishing a newer valid
+snapshot. If a signing job stops between writes, discard the unpublished workspace and
+retry from main. Never combine a catalog and signature from different runs.
+
+For planned rotation, distribute a new public key under a distinct signer ID through a
+signed core update first. Include the ID in the official source allowlist, including saved
+source configurations. Check a test client with each key. Change the publishing secret
+and signer together, then publish a fresh catalog. Keep historical manifest keys while
+their releases remain trusted. Clients missing the new key must upgrade core first.
+
+For compromise, stop publishing and revoke the CI credential. Use the independent core
+update channel to withdraw the affected public key and install the replacement. Remove
+the compromised key from the NAS trust directory and verify both catalog and direct
+archive rejection. Audit installed modules separately. Rebuild affected releases under
+new versions from verified source and publish with the replacement key. Never restore
+an untrusted key to satisfy an old client. Preserve the NAS watermark across recovery.
 
 ## Repository layout
 
