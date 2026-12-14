@@ -12,6 +12,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import urllib.request
 import zipfile
 
@@ -136,9 +137,38 @@ def catalog():
     return {'schemaVersion': 1, 'id': 'panasms-official', 'name': 'PaNasMs modules', 'modules': modules}
 
 
+LIFETIME = 30 * 86400
+RENEW_BEFORE = 10 * 86400
+LEGACY_SHA256 = '3c1051521dd3702bf7a893e4462acad7b3839f2fe21df8765a00fa30b29aa9c5'
+
+
+def renewal_due():
+    current = json.loads((ROOT / 'catalog.json').read_bytes())
+    return current.get('expiresAt', 0) <= int(time.time()) + RENEW_BEFORE
+
+
+def dated_catalog():
+    issued = int(time.time())
+    current = ROOT / 'catalog.json'
+    if current.exists():
+        previous = json.loads(current.read_bytes()).get('issuedAt', 0)
+        require(issued > previous, 'Signing clock has not advanced')
+    return dict(catalog(), issuedAt=issued, expiresAt=issued + LIFETIME)
+
+
 def verify_catalog():
-    expected = canonical(catalog())
-    require((ROOT / 'catalog.json').read_bytes() == expected, 'Rebuild and sign the catalog')
+    raw = (ROOT / 'catalog.json').read_bytes()
+    data = catalog()
+    require(raw == canonical(json.loads(raw)), 'Rebuild and sign the catalog')
+    if hashlib.sha256(raw).hexdigest() != LEGACY_SHA256:
+        document = json.loads(raw)
+        issued, expires = document.get('issuedAt'), document.get('expiresAt')
+        now = int(time.time())
+        require(type(issued) is int and type(expires) is int and 0 < issued <= now + 300
+                and issued < expires <= issued + LIFETIME and now < expires, 'Invalid catalog lifetime')
+        data.update(issuedAt=issued, expiresAt=expires)
+    expected = canonical(data)
+    require(raw == expected, 'Rebuild and sign the catalog')
     envelope = json.loads((ROOT / 'catalog.sig').read_text())
     require(envelope.get('algorithm') == 'Ed25519', 'Unsupported signature algorithm')
     verify_signature(expected, base64.b64decode(envelope['signature'], validate=True), envelope['signer'])
@@ -215,7 +245,7 @@ def main():
         require(not dest.exists(), 'Release entry already exists; publish a new version')
         dest.write_bytes(canonical(entry))
     elif args.action == 'sign':
-        raw = canonical(catalog())
+        raw = canonical(dated_catalog())
         with tempfile.TemporaryDirectory() as folder:
             p = Path(folder)
             (p / 'catalog').write_bytes(raw)

@@ -190,7 +190,16 @@ class CatalogImport(unittest.TestCase):
         self.assertEqual([c.args[0][2] for c in run.call_args_list], ['sign', 'unittest', 'verify'])
         commit_catalog.assert_called_once_with()
 
+    def test_renewal_without_builds(self):
+        with patch.object(publish, 'gh', return_value='[]'), patch.object(publish, 'REPOSITORIES', {}), \
+                patch.object(registry, 'renewal_due', return_value=True), patch.object(publish, 'commit_catalog') as commit, \
+                patch.object(publish.subprocess, 'run') as run, patch.dict(publish.os.environ, {'MODULE_SIGNING_KEY': 'test'}):
+            publish.main()
+        commit.assert_called_once_with()
+        self.assertEqual([c.args[0][2] for c in run.call_args_list], ['sign', 'unittest', 'verify'])
+
     def test_fork_or_deleted_head_does_not_block_official_imports(self):
+        (self.root/'catalog.json').write_bytes(registry.canonical({'expiresAt': 9999999999}))
         release = {'tag_name': 'v0.1.7'}
         for repo in ({'full_name': 'someone/module-registry'}, None):
             with self.subTest(repo=repo):

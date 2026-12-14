@@ -54,6 +54,22 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'member-access capability'):
             r.validate_manifest(m)
 
+    def test_signed_lifetime(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(r, 'ROOT', Path(folder)), \
+                patch.object(r, 'catalog', return_value={'modules': []}), patch.object(r.time, 'time', return_value=1000):
+            doc = r.dated_catalog()
+            path = r.ROOT / 'catalog.json'
+            path.write_bytes(r.canonical(doc))
+            self.assertFalse(r.renewal_due())
+            with self.assertRaisesRegex(ValueError, 'clock'):
+                r.dated_catalog()
+            with patch.object(r.time, 'time', return_value=doc['expiresAt'] - r.RENEW_BEFORE):
+                self.assertTrue(r.renewal_due())
+            for issued, expiry in [(0, 1001), (1301, 1500), (999, 1000), (1000, 1001 + r.LIFETIME), (True, 1300)]:
+                path.write_bytes(r.canonical(dict(doc, issuedAt=issued, expiresAt=expiry)))
+                with self.assertRaisesRegex(ValueError, 'lifetime'):
+                    r.verify_catalog()
+
     def test_catalog_signature(self):
         self.assertGreaterEqual(len(self.data['modules']), 2)
 
