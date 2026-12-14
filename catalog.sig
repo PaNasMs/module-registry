@@ -1,1 +1,1 @@
-{"algorithm":"Ed25519","signature":"S9eH30l1lLOgz2ec2oWO/qyBtmjhN6yfJyvVXFDKPk8QvQoDli9oxuh/dRlVF9M9qA3NwO4Eqw1jpkB7Mq+KAQ==","signer":"panasms-ci"}
+{"algorithm":"Ed25519","signature":"LwMzITjDseDaqmJbshx3rdZHLq4rWeqVIUN93claiIsgPnm/5ledZhFvkfWkD6hS1yb9Z9GTuwMCWFBIDmkhCg==","signer":"panasms-ci"}
