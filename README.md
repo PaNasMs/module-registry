@@ -15,7 +15,7 @@ See the [signed catalog](https://panasms.github.io/module-registry/) for current
 | --- | --- |
 | Files | File manager with a folder tree, removable devices, uploads, background copy and move, trash and thumbnails. It can also browse connected Google Drive and Dropbox accounts. |
 | Terminal | Browser terminal that runs as the signed-in Linux user. Available to administrators. |
-| Cloud Sync | Folder synchronization with several Google Drive and Dropbox accounts. |
+| Cloud Sync | Folder synchronization with Google Drive, OneDrive and Dropbox accounts. |
 | Containers | Docker images, container lifecycle, shared networks, persistent folders and Docker storage settings. Available to administrators. |
 | File Drop | Receive Android Quick Share files with PIN confirmation for every transfer. |
 
@@ -28,8 +28,11 @@ Cloud Sync tasks run in upload, download or two-way mode. Upload and download mo
 propagate deletions and keep replaced versions at the destination. The first two-way sync needs
 one of the two folders to be empty, and rclone's deletion limit stays in force. While idle, the
 module waits for inotify events and cloud change cursors instead of rescanning local folders.
-Cloud access needs an authorized Google or Dropbox connection on the NAS. OneDrive and Synology
-Drive are not supported yet.
+Authorize each account on the NAS. OneDrive requires a core that lists it under
+**Settings → External connections**. For personal OneDrive accounts, use Cloud Sync
+0.1.52 or later to get the bundled transfer client. See the [OneDrive setup
+guide](https://github.com/PaNasMs/module-cloud-sync#onedrive) for permissions and
+Personal Vault restrictions. Cloud Sync does not support Synology Drive.
 
 Containers checks for Docker Engine and Compose and offers to install missing components. It
 groups Compose-managed containers in the list but does not deploy arbitrary Compose projects yet.
