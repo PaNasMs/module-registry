@@ -78,7 +78,8 @@ retry from main. Never combine a catalog and signature from different runs.
 
 For planned rotation, distribute a new public key under a distinct signer ID through a
 signed core update first. Include the ID in the official source allowlist, including saved
-source configurations. Check a test client with each key. Change the publishing secret
+source configurations. Commit the public key to this repository as `keys/<signer>.pem`.
+Check a test client with each key. Change the publishing secret
 and signer together, then publish a fresh catalog. Keep historical manifest keys while
 their releases remain trusted. Clients missing the new key must upgrade core first.
 
