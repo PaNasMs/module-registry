@@ -35,6 +35,22 @@ class Publish(unittest.TestCase):
         m,_=registry.inspect_archive(raw)
         self.assertEqual(m['signer'],'panasms-ci')
         self.assertEqual(m['id'],'files')
+    def test_drive_source_and_server_package(self):
+        self.assertEqual(publish.REPOSITORIES['drive'], 'PaNasMs/module-drive')
+        files = {'LICENSE': b'license', 'NOTICE': b'notice',
+                 'ui/index.js': b'export default {}', 'bin/server': b'elf'}
+        manifest = {'id': 'drive', 'version': '0.1.0', 'architecture': 'arm64',
+                    'api': 1, 'core': '>=0.2.41,<0.3.0', 'title': 'PaNas Drive',
+                    'license': 'SUL-1.0', 'service': 'bin/server', 'memberAccess': True,
+                    'files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, 'w') as archive:
+            archive.writestr('manifest.json', json.dumps(manifest))
+            for name, data in files.items():
+                archive.writestr(name, data)
+        raw = publish.signed_archive(out.getvalue(), 'drive', '0.1.0', self.key)
+        signed, _ = registry.inspect_archive(raw)
+        self.assertEqual(signed, dict(manifest, signer=publish.SIGNER))
     def test_identity_mismatch(self):
         for mid,version in [('terminal','0.2.9'),('files','9.9.9')]:
             with self.assertRaisesRegex(ValueError,'identity'):publish.signed_archive(self.payload(),mid,version,self.key)
