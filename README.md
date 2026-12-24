@@ -14,6 +14,7 @@ See the [signed catalog](https://panasms.github.io/module-registry/) for current
 | Module | What it does |
 | --- | --- |
 | Files | File manager with a folder tree, removable devices, uploads, background copy and move, trash and thumbnails. It can also browse connected Google Drive and Dropbox accounts. |
+| [PaNas Drive](https://github.com/PaNasMs/module-drive) | Server API for syncing selected NAS folders. Supports device tokens, resumable uploads and file recovery. Requires Drive 0.1.1 or later and core `>=0.2.41,<0.3.0`. |
 | Terminal | Browser terminal that runs as the signed-in Linux user. Available to administrators. |
 | Cloud Sync | Folder synchronization with Google Drive, OneDrive and Dropbox accounts. |
 | Containers | Docker images, container lifecycle, shared networks, persistent folders and Docker storage settings. Available to administrators. |
