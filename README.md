@@ -113,6 +113,7 @@ Source repositories:
 - [Files](https://github.com/PaNasMs/module-files)
 - [Terminal](https://github.com/PaNasMs/module-terminal)
 - [Cloud Sync](https://github.com/PaNasMs/module-cloud-sync)
+- [PaNas Drive](https://github.com/PaNasMs/module-drive)
 - [Containers](https://github.com/PaNasMs/module-containers)
 - [File Drop](https://github.com/PaNasMs/module-file-drop)
 - [Integration Widgets Pack](https://github.com/PaNasMs/module-integration-widgets)
